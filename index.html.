@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Força & Core - Níveis de Resultado</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --accent: #f97316;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      padding-bottom: 95px;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    header h1 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .streak-badge {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      background: var(--card);
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      border: 1px solid var(--card-border);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 10px 6px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #06281e;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    /* Seletor de Níveis */
+    .level-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .lvl-btn {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      color: var(--muted);
+      padding: 10px 8px;
+      border-radius: 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .lvl-btn.active {
+      border-color: var(--primary);
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--text);
+    }
+
+    .lvl-btn strong {
+      display: block;
+      font-size: 0.85rem;
+      margin-bottom: 2px;
+    }
+
+    .lvl-btn span {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .lvl-btn.active span {
+      color: var(--primary);
+    }
+
+    /* Painel de Resultado e Fadiga */
+    .impact-box {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .impact-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .impact-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .fatigue-pill {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .fatigue-low {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+
+    .fatigue-med {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--warning);
+      border: 1px solid var(--warning);
+    }
+
+    .fatigue-high {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+      border: 1px solid var(--danger);
+    }
+
+    .fatigue-meter {
+      display: flex;
+      gap: 4px;
+      margin: 8px 0 10px 0;
+    }
+
+    .f-bar {
+      height: 6px;
+      flex: 1;
+      border-radius: 4px;
+      background: #0f172a;
+    }
+
+    .f-bar.fill-green { background: var(--primary); }
+    .f-bar.fill-yellow { background: var(--warning); }
+    .f-bar.fill-red { background: var(--danger); }
+
+    .impact-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* Sub-seletor Treino A / B */
+    .split-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .split-btn {
+      flex: 1;
+      padding: 9px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .split-btn.active {
+      background: #334155;
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    /* Cards de Exercício */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .card-sub {
+      font-size: 0.82rem;
+      color: var(--primary);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    .ex-fatigue {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #0f172a;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .tip {
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.55);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      line-height: 1.4;
+      border-left: 3px solid var(--accent);
+    }
+
+    .sets-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .set-btn {
+      flex: 1;
+      min-width: 58px;
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: #0f172a;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .set-btn.done {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #06281e;
+    }
+
+    .finish-btn {
+      width: 100%;
+      padding: 15px;
+      border-radius: 12px;
+      border: none;
+      background: var(--primary);
+      color: #06281e;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .finish-btn.completed {
+      background: #1e293b;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+
+    /* Cronômetro fixo */
+    .timer-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 508px;
+      background: #1e293b;
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      padding: 11px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+      z-index: 50;
+    }
+
+    .timer-display {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-controls button {
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-left: 4px;
+      cursor: pointer;
+    }
+
+    /* Calendário */
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .cal-header button {
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .cal-day-name {
+      font-size: 0.75rem;
+      color: var(--muted);
+      padding-bottom: 6px;
+    }
+
+    .cal-day {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: #0f172a;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .cal-day.empty { background: transparent; cursor: default; }
+    .cal-day.today { border-color: var(--accent); }
+    .cal-day.trained { background: var(--primary); color: #06281e; font-weight: 800; }
+
+    /* Metas */
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .progress-bg {
+      width: 100%;
+      height: 10px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s;
+    }
+
+    .quick-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .quick-btns button {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      background: #0f172a;
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>Força & Core</h1>
+      <p id="today-label">Treino em Casa</p>
+    </div>
+    <div class="streak-badge" id="streak-count">0 dias treinados</div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('treino', this)">Treinos</button>
+    <button class="tab-btn" onclick="switchTab('frequencia', this)">Calendário</button>
+    <button class="tab-btn" onclick="switchTab('metas', this)">Água & Dieta</button>
+  </div>
+
+  <!-- ABA 1: TREINOS POR NÍVEL DE RESULTADO -->
+  <div id="tab-treino" class="section active">
+    <div class="level-selector">
+      <button class="lvl-btn active" id="btn-lvl-1" onclick="selectLevel(1)">
+        <strong>Nível 1</strong>
+        <span>Base & Tônus</span>
+      </button>
+      <button class="lvl-btn" id="btn-lvl-2" onclick="selectLevel(2)">
+        <strong>Nível 2</strong>
+        <span>Força & Definição</span>
+      </button>
+      <button class="lvl-btn" id="btn-lvl-3" onclick="selectLevel(3)">
+        <strong>Nível 3</strong>
+        <span>Shape Trincado</span>
+      </button>
+    </div>
+
+    <div id="impact-container" class="impact-box"></div>
+
+    <div id="split-container" class="split-row" style="display: none;">
+      <button class="split-btn active" id="btn-split-A" onclick="selectSplit('A')">Treino A (Empurrar + Core)</button>
+      <button class="split-btn" id="btn-split-B" onclick="selectSplit('B')">Treino B (Puxar + Pernas)</button>
+    </div>
+
+    <div id="exercises-container"></div>
+
+    <button id="btn-finish-workout" class="finish-btn" onclick="toggleTodayTrained()">
+      Concluir Treino de Hoje
+    </button>
+  </div>
+
+  <!-- ABA 2: CALENDÁRIO -->
+  <div id="tab-frequencia" class="section">
+    <div class="card">
+      <div class="cal-header">
+        <button onclick="changeMonth(-1)">&lt;</button>
+        <strong id="cal-month-year">Mês</strong>
+        <button onclick="changeMonth(1)">&gt;</button>
+      </div>
+      <div class="cal-grid" id="calendar-grid"></div>
+      <p style="font-size: 0.8rem; color: var(--muted); margin-top: 12px; text-align: center;">
+        Toque em qualquer dia para marcar ou desmarcar um treino.
+      </p>
+    </div>
+  </div>
+
+  <!-- ABA 3: ÁGUA E PROTEÍNA -->
+  <div id="tab-metas" class="section">
+    <div class="card">
+      <div class="meta-row">
+        <strong>Água Diária (Meta 70 kg)</strong>
+        <span id="water-text">0 / 2700 ml</span>
+      </div>
+      <div class="progress-bg">
+        <div class="progress-fill" id="water-bar"></div>
+      </div>
+      <div class="quick-btns">
+        <button onclick="addWater(250)">+ 250 ml</button>
+        <button onclick="addWater(500)">+ 500 ml</button>
+        <button onclick="addWater(-250)">- 250 ml</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="meta-row">
+        <strong>Meta de Proteína</strong>
+        <span id="prot-text">0 / 130 g</span>
+      </div>
+      <div class="progress-bg">
+        <div class="progress-fill" id="prot-bar" style="background: var(--accent);"></div>
+      </div>
+      <div class="quick-btns">
+        <button onclick="addProt(20)">+ 20g (3 ovos)</button>
+        <button onclick="addProt(35)">+ 35g (Frango)</button>
+        <button onclick="addProt(-10)">- 10g</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong style="display:block; margin-bottom:6px;">Guia de Fadiga & Recuperação</strong>
+      <p style="font-size: 0.83rem; color: var(--muted); line-height: 1.5;">
+        • <strong>Fadiga Baixa/Moderada (Nível 1):</strong> Recuperação em 24h. Ideal nas primeiras 2 semanas.<br>
+        • <strong>Fadiga Alta (Nível 2):</strong> Exige o descanso completo de "dia sim, dia não" e 130g de proteína.<br>
+        • <strong>Fadiga Muito Alta (Nível 3):</strong> Alto estresse muscular e metabólico. Durma 7-8h e use 90s de descanso.
+      </p>
+    </div>
+  </div>
+
+  <!-- CRONÔMETRO -->
+  <div class="timer-bar">
+    <div>
+      <div style="font-size: 0.7rem; color: var(--muted);">DESCANSO</div>
+      <div class="timer-display" id="timer-display">01:00</div>
+    </div>
+    <div class="timer-controls">
+      <button onclick="startTimer(45)">45s</button>
+      <button onclick="startTimer(60)">60s</button>
+      <button onclick="startTimer(90)">90s</button>
+      <button onclick="stopTimer()">Parar</button>
+    </div>
+  </div>
+
+  <script>
+    const PROGRAMS = {
+      1: {
+        title: "Resultado: Tônus Inicial & Resistência",
+        fatigueLabel: "Fadiga: Baixa / Moderada (2/5)",
+        fatigueClass: "fatigue-low",
+        bars: ["fill-green", "fill-green", "", "", ""],
+        restSec: 60,
+        desc: "Prepara tendões, ativa a parede abdominal e melhora a postura sem gerar exaustão excessiva no dia seguinte.",
+        hasSplit: false,
+        splits: {
+          A: [
+            {
+              id: "l1_agach",
+              name: "1. Agachamento Livre Controlado",
+              target: "3 séries • 12 a 15 reps",
+              fatigue: "Fadiga: Baixa",
+              tip: "Desça em 3 segundos até as coxas ficarem paralelas ao chão e suba firme.",
+              sets: 3
+            },
+            {
+              id: "l1_flexao",
+              name: "2. Flexão de Braço Tradicional",
+              target: "3 séries • 8 a 12 reps",
+              fatigue: "Fadiga: Moderada",
+              tip: "Corpo reto como uma prancha, cotovelos a 45° do tronco.",
+              sets: 3
+            },
+            {
+              id: "l1_superman",
+              name: "3. Superman Isométrico (Costas)",
+              target: "3 séries • 12 reps (segura 2s)",
+              fatigue: "Fadiga: Baixa",
+              tip: "Deitado de bruços, eleve peito e pernas juntos para fortalecer a lombar.",
+              sets: 3
+            },
+            {
+              id: "l1_prancha",
+              name: "4. Prancha Abdominal",
+              target: "3 séries • 40 a 45 segundos",
+              fatigue: "Fadiga: Moderada",
+              tip: "Contraia glúteos e abdômen como se fosse levar um soco na barriga.",
+              sets: 3
+            }
+          ]
+        }
+      },
+      2: {
+        title: "Resultado: Ganho de Força & Redução de Gordura",
+        fatigueLabel: "Fadiga: Alta (4/5)",
+        fatigueClass: "fatigue-med",
+        bars: ["fill-yellow", "fill-yellow", "fill-yellow", "fill-yellow", ""],
+        restSec: 75,
+        desc: "Divide o corpo em Treino A e B para aumentar o volume semanal e acelerar a hipertrofia sem precisar de pesos.",
+        hasSplit: true,
+        splits: {
+          A: [
+            {
+              id: "l2a_flexao",
+              name: "1. Flexão de Braço (Cadência 3s)",
+              target: "4 séries • 10 a 15 reps",
+              fatigue: "Fadiga: Alta (Peito/Ombro)",
+              tip: "Desça contando 3 segundos e suba explosivo. Vá até 1-2 reps antes da falha.",
+              sets: 4
+            },
+            {
+              id: "l2a_diamante",
+              name: "2. Flexão Diamante (ou Fechada)",
+              target: "3 séries • Até próximo da falha",
+              fatigue: "Fadiga: Alta (Tríceps)",
+              tip: "Mãos próximas formando um triângulo abaixo do peito.",
+              sets: 3
+            },
+            {
+              id: "l2a_infra",
+              name: "3. Abdominal Infra (Elevação de Pernas)",
+              target: "4 séries • 12 a 15 reps",
+              fatigue: "Fadiga: Média-Alta (Core)",
+              tip: "Lombar colada no chão. Não encoste os pés no piso na descida.",
+              sets: 4
+            },
+            {
+              id: "l2a_prancha",
+              name: "4. Prancha Abdominal Máxima",
+              target: "3 séries • 60 segundos",
+              fatigue: "Fadiga: Alta (Core Profundo)",
+              tip: "Puxe os cotovelos em direção aos pés sem movê-los para dobrar a tensão.",
+              sets: 3
+            }
+          ],
+          B: [
+            {
+              id: "l2b_bulgaro",
+              name: "1. Agachamento Búlgaro",
+              target: "4 séries • 10 a 12 reps (cada perna)",
+              fatigue: "Fadiga: Muito Alta (Pernas/Cardio)",
+              tip: "Pé de trás no sofá. Desça até 90° mantendo o tronco firme.",
+              sets: 4
+            },
+            {
+              id: "l2b_pelvica",
+              name: "2. Elevação Pélvica Unilateral",
+              target: "3 séries • 12 a 15 reps (cada lado)",
+              fatigue: "Fadiga: Moderada (Posterior)",
+              tip: "Uma perna estendida para o alto, empurre o calcanhar de apoio contra o chão.",
+              sets: 3
+            },
+            {
+              id: "l2b_remada",
+              name: "3. Remada na Mesa (ou Superman)",
+              target: "4 séries • 10 a 15 reps",
+              fatigue: "Fadiga: Média-Alta (Costas)",
+              tip: "Debaixo de uma mesa firme, puxe o peito até a borda mantendo o corpo reto.",
+              sets: 4
+            },
+            {
+              id: "l2b_bicicleta",
+              name: "4. Abdominal Bicicleta + Escalador",
+              target: "3 séries • 20 bicis + 30s escalador",
+              fatigue: "Fadiga: Alta (Metabólica)",
+              tip: "Sem descanso entre a bicicleta e o escalador para maximizar o gasto calórico.",
+              sets: 3
+            }
+          ]
+        }
+      },
+      3: {
+        title: "Resultado: Hipertrofia Máxima & Abdômen Trincado",
+        fatigueLabel: "Fadiga: Muito Alta (5/5)",
+        fatigueClass: "fatigue-high",
+        bars: ["fill-red", "fill-red", "fill-red", "fill-red", "fill-red"],
+        restSec: 90,
+        desc: "Usa alavancas desfavoráveis e pausas isométricas para simular carga pesada. Exige recuperação total no dia de folga.",
+        hasSplit: true,
+        splits: {
+          A: [
+            {
+              id: "l3a_declinada",
+              name: "1. Flexão Declinada (Pés no Sofá)",
+              target: "4 séries • 10 a 15 reps",
+              fatigue: "Fadiga: Extrema (Peito Superior/Ombro)",
+              tip: "Pés elevados no sofá aumentam a carga nos braços em ~25%. Desça em 3s.",
+              sets: 4
+            },
+            {
+              id: "l3a_pike",
+              name: "2. Flexão Pike (Foco em Ombros)",
+              target: "3 séries • 8 a 12 reps",
+              fatigue: "Fadiga: Alta (Deltoides)",
+              tip: "Quadril bem alto formando um 'V' invertido, desça a cabeça em direção ao chão.",
+              sets: 3
+            },
+            {
+              id: "l3a_canivete",
+              name: "3. Abdominal Canivete (V-Ups)",
+              target: "4 séries • 12 a 15 reps",
+              fatigue: "Fadiga: Muito Alta (Reto Abdominal)",
+              tip: "Suba tronco e pernas estendidas ao mesmo tempo tentando tocar os pés.",
+              sets: 4
+            },
+            {
+              id: "l3a_pranchar",
+              name: "4. Prancha RKC + Escalador Rápido",
+              target: "4 séries • 45s prancha + 30s escalador",
+              fatigue: "Fadiga: Extrema (Core + Queima)",
+              tip: "Contração máxima total na prancha seguida imediatamente de corrida no lugar.",
+              sets: 4
+            }
+          ],
+          B: [
+            {
+              id: "l3b_bulgaropausa",
+              name: "1. Agachamento Búlgaro com Pausa (2s)",
+              target: "4 séries • 10 a 12 reps (cada perna)",
+              fatigue: "Fadiga: Extrema (Sistêmica/Pernas)",
+              tip: "Segure 2 segundos parado na parte mais baixa antes de subir. Queima intensa.",
+              sets: 4
+            },
+            {
+              id: "l3b_afundo",
+              name: "2. Afundo Reverso + Salto (ou Rápido)",
+              target: "3 séries • 16 reps alternadas",
+              fatigue: "Fadiga: Muito Alta (Cardio/Pernas)",
+              tip: "Dê um passo longo para trás, toque o joelho suavemente e suba com explosão.",
+              sets: 3
+            },
+            {
+              id: "l3b_remada",
+              name: "3. Remada Australiana (Pés Elevados)",
+              target: "4 séries • 10 a 15 reps",
+              fatigue: "Fadiga: Alta (Costas/Bíceps)",
+              tip: "Debaixo da mesa com pés apoiados numa cadeira. Segure 1s no topo.",
+              sets: 4
+            },
+            {
+              id: "l3b_hollow",
+              name: "4. Prancha Lateral + Hollow Body",
+              target: "3 séries • 30s cada lado + 30s canoa",
+              fatigue: "Fadiga: Muito Alta (Oblíquos/Core)",
+              tip: "Trabalha os cortes laterais do abdômen (oblíquos) e a parede profunda.",
+              sets: 3
+            }
+          ]
+        }
+      }
+    };
+
+    const STORAGE_KEY = "treino_casa_v2";
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+      level: 2,
+      split: "A",
+      trainedDates: {},
+      setsDone: {},
+      daily: { date: "", water: 0, prot: 0 }
+    };
+
+    const todayStr = new Date().toISOString().split("T")[0];
+    if (state.daily.date !== todayStr) {
+      state.daily = { date: todayStr, water: 0, prot: 0 };
+      state.setsDone = {};
+      saveState();
+    }
+
+    let currentCalDate = new Date();
+    let timerInterval = null;
+    let secondsLeft = 60;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + tab).classList.add("active");
+      btn.classList.add("active");
+      if (tab === "frequencia") renderCalendar();
+    }
+
+    function selectLevel(lvl) {
+      state.level = lvl;
+      if (!PROGRAMS[lvl].hasSplit) state.split = "A";
+      saveState();
+      renderWorkoutView();
+    }
+
+    function selectSplit(sp) {
+      state.split = sp;
+      saveState();
+      renderWorkoutView();
+    }
+
+    function renderWorkoutView() {
+      // Atualiza botões de nível
+      [1, 2, 3].forEach(n => {
+        document.getElementById("btn-lvl-" + n).classList.toggle("active", state.level === n);
+      });
+
+      const prog = PROGRAMS[state.level];
+
+      // Atualiza painel de resultado e fadiga
+      const barsHtml = prog.bars.map(b => `<div class="f-bar ${b}"></div>`).join("");
+      document.getElementById("impact-container").innerHTML = `
+        <div class="impact-top">
+          <div class="impact-title">${prog.title}</div>
+          <span class="fatigue-pill ${prog.fatigueClass}">${prog.fatigueLabel}</span>
+        </div>
+        <div class="fatigue-meter">${barsHtml}</div>
+        <div class="impact-desc">${prog.desc}</div>
+      `;
+
+      // Mostra ou esconde seletor Treino A / B
+      const splitContainer = document.getElementById("split-container");
+      if (prog.hasSplit) {
+        splitContainer.style.display = "flex";
+        document.getElementById("btn-split-A").classList.toggle("active", state.split === "A");
+        document.getElementById("btn-split-B").classList.toggle("active", state.split === "B");
+      } else {
+        splitContainer.style.display = "none";
+      }
+
+      // Renderiza exercícios
+      const list = prog.splits[state.split] || prog.splits.A;
+      const container = document.getElementById("exercises-container");
+      container.innerHTML = "";
+
+      list.forEach(ex => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        let buttonsHtml = "";
+        for (let i = 1; i <= ex.sets; i++) {
+          const key = `${ex.id}_${i}`;
+          const isDone = !!state.setsDone[key];
+          buttonsHtml += `<button class="set-btn ${isDone ? "done" : ""}" onclick="toggleSet('${key}')">Série ${i}</button>`;
+        }
+
+        card.innerHTML = `
+          <div class="card-header">
+            <div>
+              <div class="card-title">${ex.name}</div>
+              <div class="card-sub">${ex.target}</div>
+            </div>
+            <span class="ex-fatigue">${ex.fatigue}</span>
+          </div>
+          <div class="tip">${ex.tip}</div>
+          <div class="sets-row">${buttonsHtml}</div>
+        `;
+        container.appendChild(card);
+      });
+
+      updateFinishButton();
+    }
+
+    function toggleSet(key) {
+      state.setsDone[key] = !state.setsDone[key];
+      saveState();
+      renderWorkoutView();
+      if (state.setsDone[key]) {
+        startTimer(PROGRAMS[state.level].restSec);
+      }
+    }
+
+    function toggleTodayTrained() {
+      if (state.trainedDates[todayStr]) {
+        delete state.trainedDates[todayStr];
+      } else {
+        state.trainedDates[todayStr] = true;
+      }
+      saveState();
+      updateFinishButton();
+      updateHeaderStats();
+    }
+
+    function updateFinishButton() {
+      const btn = document.getElementById("btn-finish-workout");
+      if (state.trainedDates[todayStr]) {
+        btn.textContent = "Treino de Hoje Concluído ✓";
+        btn.classList.add("completed");
+      } else {
+        btn.textContent = "Concluir Treino de Hoje";
+        btn.classList.remove("completed");
+      }
+    }
+
+    function updateHeaderStats() {
+      const total = Object.keys(state.trainedDates).length;
+      document.getElementById("streak-count").textContent = `${total} ${total === 1 ? "dia treinado" : "dias treinados"}`;
+      const options = { weekday: "long", day: "numeric", month: "short" };
+      document.getElementById("today-label").textContent = new Date().toLocaleDateString("pt-BR", options);
+    }
+
+    // Cronômetro
+    function updateTimerUI() {
+      const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+      const s = String(secondsLeft % 60).padStart(2, "0");
+      document.getElementById("timer-display").textContent = `${m}:${s}`;
+    }
+
+    function startTimer(sec) {
+      clearInterval(timerInterval);
+      secondsLeft = sec;
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        secondsLeft--;
+        updateTimerUI();
+        if (secondsLeft <= 0) {
+          clearInterval(timerInterval);
+          if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+      secondsLeft = PROGRAMS[state.level].restSec;
+      updateTimerUI();
+    }
+
+    // Calendário
+    function changeMonth(delta) {
+      currentCalDate.setMonth(currentCalDate.getMonth() + delta);
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById("calendar-grid");
+      grid.innerHTML = "";
+
+      const year = currentCalDate.getFullYear();
+      const month = currentCalDate.getMonth();
+      const monthName = currentCalDate.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+      document.getElementById("cal-month-year").textContent = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+
+      ["D", "S", "T", "Q", "Q", "S", "S"].forEach(d => {
+        const el = document.createElement("div");
+        el.className = "cal-day-name";
+        el.textContent = d;
+        grid.appendChild(el);
+      });
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement("div");
+        empty.className = "cal-day empty";
+        grid.appendChild(empty);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const cell = document.createElement("div");
+        cell.className = "cal-day";
+        if (dateStr === todayStr) cell.classList.add("today");
+        if (state.trainedDates[dateStr]) cell.classList.add("trained");
+        cell.textContent = day;
+
+        cell.onclick = () => {
+          if (state.trainedDates[dateStr]) {
+            delete state.trainedDates[dateStr];
+          } else {
+            state.trainedDates[dateStr] = true;
+          }
+          saveState();
+          renderCalendar();
+          updateHeaderStats();
+          updateFinishButton();
+        };
+
+        grid.appendChild(cell);
+      }
+    }
+
+    // Metas
+    function addWater(ml) {
+      state.daily.water = Math.max(0, state.daily.water + ml);
+      saveState();
+      renderMetas();
+    }
+
+    function addProt(g) {
+      state.daily.prot = Math.max(0, state.daily.prot + g);
+      saveState();
+      renderMetas();
+    }
+
+    function renderMetas() {
+      document.getElementById("water-text").textContent = `${state.daily.water} / 2700 ml`;
+      document.getElementById("water-bar").style.width = `${Math.min(100, (state.daily.water / 2700) * 100)}%`;
+
+      document.getElementById("prot-text").textContent = `${state.daily.prot} / 130 g`;
+      document.getElementById("prot-bar").style.width = `${Math.min(100, (state.daily.prot / 130) * 100)}%`;
+    }
+
+    updateHeaderStats();
+    renderWorkoutView();
+    renderMetas();
+  </script>
+</body>
+</html>
